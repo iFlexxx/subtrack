@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="SubTrack">
+  <meta name="theme-color" content="#080810">
+  <title>SubTrack</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080810;
+      --bg2: #0e0e1c;
+      --glass: rgba(255,255,255,0.055);
+      --glass-border: rgba(255,255,255,0.09);
+      --glass-hover: rgba(255,255,255,0.085);
+      --orange: #FF6A00;
+      --orange2: #FF9A3C;
+      --orange-mid: #FF7D1A;
+      --orange-grad: linear-gradient(135deg, #FF6A00 0%, #FF9A3C 100%);
+      --orange-glow: rgba(255,106,0,0.35);
+      --text: #F2F2F7;
+      --text2: rgba(242,242,247,0.55);
+      --text3: rgba(242,242,247,0.28);
+      --red: #FF3B30;
+      --green: #30D158;
+      --blue: #0A84FF;
+      --safe-top: env(safe-area-inset-top, 44px);
+      --safe-bottom: env(safe-area-inset-bottom, 20px);
+      --nav-h: 60px;
+      --radius-xl: 22px;
+      --radius-lg: 18px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'Sora', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100dvh;
+      overflow: hidden;
+      position: relative;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* ─── AMBIENT ORBS ─── */
+    .orb {
+      position: fixed; border-radius: 50%;
+      filter: blur(90px); pointer-events: none; z-index: 0;
+    }
+    .orb-1 { width: 360px; height: 360px; background: radial-gradient(circle, #FF6A00 0%, transparent 70%); top: -120px; right: -80px; opacity: 0.18; }
+    .orb-2 { width: 280px; height: 280px; background: radial-gradient(circle, #7B2FFF 0%, transparent 70%); bottom: 80px; left: -100px; opacity: 0.13; }
+    .orb-3 { width: 180px; height: 180px; background: radial-gradient(circle, #FF3B30 0%, transparent 70%); top: 45%; right: -60px; opacity: 0.08; }
+
+    /* ─── APP SHELL ─── */
+    #app {
+      position: relative; z-index: 1;
+      height: 100dvh;
+      display: flex; flex-direction: column;
+      max-width: 430px; margin: 0 auto;
+    }
+
+    /* ─── SCREENS ─── */
+    .screen {
+      display: none; flex: 1;
+      overflow-y: auto;
+      padding: calc(var(--safe-top) + 12px) 16px calc(var(--nav-h) + var(--safe-bottom) + 16px);
+      scrollbar-width: none;
+    }
+    .screen::-webkit-scrollbar { display: none; }
+    .screen.active { display: block; }
+
+    /* ─── GLASS CARD ─── */
+    .card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-xl);
+      backdrop-filter: blur(24px) saturate(1.8);
+      -webkit-backdrop-filter: blur(24px) saturate(1.8);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+
+    /* ─── BOTTOM NAV ─── */
+    #bottom-nav {
+      position: fixed; bottom: 0; left: 50%; transform: translateX(-50%);
+      width: 100%; max-width: 430px;
+      background: rgba(8,8,16,0.88);
+      backdrop-filter: blur(32px) saturate(2);
+      -webkit-backdrop-filter: blur(32px) saturate(2);
+      border-top: 1px solid var(--glass-border);
+      display: flex; justify-content: space-around; align-items: flex-start;
+      padding: 8px 0 calc(var(--safe-bottom));
+      z-index: 100;
+    }
+    .nav-item {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 3px; padding: 4px 16px; cursor: pointer;
+      transition: all 0.2s;
+    }
+    .nav-icon { font-size: 21px; transition: transform 0.2s; display: block; }
+    .nav-label { font-size: 10px; font-weight: 600; color: var(--text3); transition: color 0.2s; letter-spacing: 0.2px; }
+    .nav-item.active .nav-label { color: var(--orange2); }
+    .nav-item.active .nav-icon { transform: scale(1.12); }
+
+    .nav-add {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 3px; padding: 0 12px; cursor: pointer;
+    }
+    .nav-add-btn {
+      width: 46px; height: 46px; border-radius: 50%;
+      background: var(--orange-grad);
+      box-shadow: 0 4px 24px var(--orange-glow);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 26px; color: #fff; font-weight: 300;
+      margin-top: -20px;
+      border: 2px solid rgba(255,255,255,0.15);
+      transition: transform 0.15s, box-shadow 0.15s;
+    }
+    .nav-add-btn:active { transform: scale(0.92); box-shadow: 0 2px 12px var(--orange-glow); }
+    .nav-add .nav-label { color: var(--text3); font-size: 10px; font-weight: 600; }
+
+    /* ─── PAGE TITLES ─── */
+    .page-title {
+      font-size: 26px; font-weight: 800;
+      background: var(--orange-grad);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 4px;
+    }
+    .page-sub { font-size: 13px; color: var(--text2); margin-bottom: 18px; }
+
+    /* ─── SECTION HEADER ─── */
+    .section-header {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 10px;
+    }
+    .section-title { font-size: 16px; font-weight: 700; }
+
+    /* ─── BADGES ─── */
+    .badge {
+      font-size: 11px; font-weight: 700;
+      padding: 3px 9px; border-radius: 20px;
+    }
+    .badge-orange { background: rgba(255,106,0,0.18); color: var(--orange2); }
+    .badge-red { background: rgba(255,59,48,0.18); color: var(--red); }
+    .badge-green { background: rgba(48,209,88,0.18); color: var(--green); }
+
+    /* ─── STAT CARDS ─── */
+    .stats-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 10px; margin-bottom: 14px;
+    }
+    .stat-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-lg);
+      padding: 14px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+    .stat-card.main {
+      grid-column: 1 / -1;
+      background: linear-gradient(135deg, rgba(255,106,0,0.18) 0%, rgba(255,154,60,0.08) 100%);
+      border-color: rgba(255,106,0,0.28);
+      padding: 18px;
+    }
+    .stat-label {
+      font-size: 10px; font-weight: 700; letter-spacing: 0.8px;
+      text-transform: uppercase; color: var(--text2); margin-bottom: 5px;
+    }
+    .stat-value { font-size: 20px; font-weight: 700; }
+    .stat-value.hero {
+      font-size: 36px; font-weight: 800;
+      background: var(--orange-grad);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+      line-height: 1.1;
+    }
+    .stat-sub { font-size: 12px; color: var(--text2); margin-top: 2px; }
+
+    /* ─── SUB ITEM ─── */
+    .sub-item {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.045);
+    }
+    .sub-item:last-child { border-bottom: none; padding-bottom: 0; }
+    .sub-item:first-child { padding-top: 0; }
+    .sub-icon {
+      width: 44px; height: 44px; border-radius: 13px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; flex-shrink: 0;
+    }
+    .sub-info { flex: 1; min-width: 0; }
+    .sub-name { font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sub-meta { font-size: 12px; color: var(--text2); margin-top: 2px; }
+    .sub-right { text-align: right; flex-shrink: 0; }
+    .sub-amount { font-size: 16px; font-weight: 700; }
+    .sub-freq { font-size: 11px; color: var(--text2); }
+
+    /* ─── TRIAL CARD ─── */
+    .trial-card {
+      display: flex; align-items: center; gap: 12px;
+      padding: 12px;
+      background: rgba(255,59,48,0.07);
+      border: 1px solid rgba(255,59,48,0.18);
+      border-radius: var(--radius-md);
+      margin-bottom: 8px; cursor: pointer;
+    }
+    .days-pill {
+      font-size: 11px; font-weight: 800;
+      padding: 4px 9px; border-radius: 20px; flex-shrink: 0;
+    }
+    .days-urgent { background: rgba(255,59,48,0.25); color: var(--red); }
+    .days-soon { background: rgba(255,106,0,0.25); color: var(--orange2); }
+    .days-ok { background: rgba(48,209,88,0.15); color: var(--green); }
+
+    /* ─── NOTIFICATION BANNER ─── */
+    .notif-banner {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px;
+      background: rgba(255,106,0,0.09);
+      border: 1px solid rgba(255,106,0,0.22);
+      border-radius: var(--radius-md);
+      margin-bottom: 14px; cursor: pointer;
+      font-size: 13px; font-weight: 500;
+    }
+
+    /* ─── CALENDAR ─── */
+    .cal-nav-row {
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 16px;
+    }
+    .cal-month { font-size: 18px; font-weight: 700; }
+    .cal-btn {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--glass); border: 1px solid var(--glass-border);
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer; color: var(--text); font-size: 18px;
+      transition: background 0.15s;
+    }
+    .cal-btn:active { background: var(--glass-hover); }
+    .cal-grid {
+      display: grid; grid-template-columns: repeat(7, 1fr); gap: 5px;
+    }
+    .cal-day-name {
+      text-align: center; font-size: 11px;
+      font-weight: 700; color: var(--text3);
+      padding: 4px 0; letter-spacing: 0.3px;
+    }
+    .cal-day {
+      aspect-ratio: 1; display: flex;
+      align-items: center; justify-content: center;
+      border-radius: 50%; font-size: 13px; font-weight: 500;
+      cursor: pointer; transition: all 0.15s; position: relative;
+    }
+    .cal-day.empty { cursor: default; }
+    .cal-day.today {
+      background: var(--glass);
+      border: 1.5px solid var(--orange);
+      color: var(--orange2); font-weight: 700;
+    }
+    .cal-day.has-pay {
+      background: rgba(255,59,48,0.22);
+      border: 1px solid rgba(255,59,48,0.38);
+      color: #fff; font-weight: 700;
+    }
+    .cal-day.has-pay.today {
+      background: rgba(255,59,48,0.5);
+      border-color: var(--red);
+    }
+    .cal-day.past { color: var(--text3); }
+    .cal-day.has-trial {
+      background: rgba(48,209,88,0.15);
+      border: 1px solid rgba(48,209,88,0.3);
+      color: var(--green); font-weight: 700;
+    }
+    .cal-dot {
+      position: absolute; bottom: 2px; left: 50%; transform: translateX(-50%);
+      width: 4px; height: 4px; border-radius: 50%;
+      background: var(--orange);
+    }
+
+    /* ─── FORM ─── */
+    .form-group { margin-bottom: 14px; }
+    .form-label {
+      display: block; font-size: 12px; font-weight: 700;
+      color: var(--text2); margin-bottom: 7px;
+      text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .form-input {
+      width: 100%;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      color: var(--text);
+      font-family: 'Sora', sans-serif;
+      font-size: 15px; font-weight: 500;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none; appearance: none;
+    }
+    .form-input:focus {
+      border-color: var(--orange);
+      box-shadow: 0 0 0 3px rgba(255,106,0,0.15);
+    }
+    .form-input::placeholder { color: var(--text3); font-weight: 400; }
+    select.form-input { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M0 0l6 8 6-8z' fill='rgba(242,242,247,.4)'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+    select.form-input option { background: #161625; color: #F2F2F7; }
+
+    /* Type Toggle */
+    .type-toggle {
+      display: flex; gap: 8px; margin-bottom: 18px;
+    }
+    .type-btn {
+      flex: 1; padding: 11px;
+      border-radius: var(--radius-md);
+      font-family: 'Sora', sans-serif;
+      font-size: 14px; font-weight: 700;
+      cursor: pointer; transition: all 0.2s;
+      border: 1px solid var(--glass-border);
+    }
+    .type-btn.active {
+      background: var(--orange-grad);
+      border-color: transparent; color: #fff;
+      box-shadow: 0 4px 18px var(--orange-glow);
+    }
+    .type-btn.inactive {
+      background: var(--glass); color: var(--text2);
+    }
+
+    /* Service Grid */
+    .service-grid {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px;
+    }
+    .service-item {
+      display: flex; flex-direction: column; align-items: center;
+      gap: 4px; padding: 8px 4px;
+      border-radius: var(--radius-sm);
+      border: 1.5px solid transparent;
+      background: var(--glass);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .service-item .s-emoji { font-size: 22px; }
+    .service-item .s-label { font-size: 8px; font-weight: 700; color: var(--text2); text-align: center; letter-spacing: 0.2px; }
+    .service-item.selected { border-color: var(--orange); background: rgba(255,106,0,0.15); }
+    .service-item:active { transform: scale(0.93); }
+
+    /* Color Picker */
+    .color-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .color-chip {
+      width: 30px; height: 30px; border-radius: 50%;
+      cursor: pointer; border: 2px solid transparent;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .color-chip.selected { border-color: white; transform: scale(1.25); }
+
+    /* Buttons */
+    .btn-primary {
+      width: 100%; padding: 15px;
+      background: var(--orange-grad);
+      border: none; border-radius: var(--radius-md);
+      color: #fff; font-family: 'Sora', sans-serif;
+      font-size: 15px; font-weight: 700;
+      cursor: pointer; transition: all 0.15s;
+      box-shadow: 0 4px 20px var(--orange-glow);
+      letter-spacing: 0.2px;
+    }
+    .btn-primary:active { transform: scale(0.97); opacity: 0.88; }
+
+    .btn-secondary {
+      width: 100%; padding: 14px;
+      background: var(--glass); border: 1px solid var(--glass-border);
+      border-radius: var(--radius-md);
+      color: var(--text); font-family: 'Sora', sans-serif;
+      font-size: 15px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s;
+    }
+    .btn-secondary:active { background: var(--glass-hover); }
+
+    /* Icon btn */
+    .btn-icon {
+      width: 34px; height: 34px; border-radius: 50%;
+      border: none; display: flex; align-items: center;
+      justify-content: center; cursor: pointer; font-size: 14px;
+      flex-shrink: 0; transition: all 0.15s;
+    }
+    .btn-edit { background: rgba(255,255,255,0.08); color: var(--text2); }
+    .btn-del { background: rgba(255,59,48,0.15); color: var(--red); }
+    .btn-icon:active { transform: scale(0.9); }
+
+    /* ─── MODAL ─── */
+    .modal-overlay {
+      position: fixed; inset: 0;
+      background: rgba(0,0,0,0.65);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      z-index: 200; display: none;
+      align-items: flex-end; justify-content: center;
+    }
+    .modal-overlay.show { display: flex; }
+    .modal-sheet {
+      background: #13131f;
+      border: 1px solid var(--glass-border);
+      border-radius: 28px 28px 0 0;
+      width: 100%; max-width: 430px;
+      max-height: 92dvh; overflow-y: auto;
+      padding: 12px 16px calc(var(--safe-bottom) + 20px);
+      animation: slideUp 0.32s cubic-bezier(0.32,0.72,0,1);
+    }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    .modal-handle {
+      width: 36px; height: 4px;
+      background: rgba(255,255,255,0.18);
+      border-radius: 2px; margin: 0 auto 18px;
+    }
+    .modal-title {
+      font-size: 19px; font-weight: 800;
+      display: flex; justify-content: space-between;
+      align-items: center; margin-bottom: 18px;
+    }
+    .modal-close {
+      font-size: 20px; color: var(--text3);
+      cursor: pointer; line-height: 1;
+      padding: 4px;
+    }
+
+    /* ─── SETTINGS ─── */
+    .settings-row {
+      display: flex; align-items: center; gap: 12px;
+      padding: 14px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.045);
+      cursor: pointer; transition: opacity 0.15s;
+    }
+    .settings-row:last-child { border-bottom: none; }
+    .settings-row:active { opacity: 0.6; }
+    .sr-icon { font-size: 20px; width: 30px; text-align: center; flex-shrink: 0; }
+    .sr-text { flex: 1; font-size: 15px; font-weight: 500; }
+    .sr-arrow { color: var(--text3); font-size: 14px; }
+
+    /* ─── EMPTY STATE ─── */
+    .empty-state {
+      text-align: center; padding: 32px 16px;
+    }
+    .empty-state .e-emoji { font-size: 44px; margin-bottom: 12px; }
+    .empty-state h3 { font-size: 17px; font-weight: 700; margin-bottom: 5px; }
+    .empty-state p { font-size: 13px; color: var(--text2); line-height: 1.5; }
+
+    /* ─── TOAST ─── */
+    #toast {
+      position: fixed; bottom: calc(var(--nav-h) + var(--safe-bottom) + 12px);
+      left: 50%; transform: translateX(-50%) translateY(20px);
+      background: rgba(255,255,255,0.12);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 30px; padding: 10px 18px;
+      font-size: 13px; font-weight: 600;
+      z-index: 300; opacity: 0;
+      transition: all 0.3s; pointer-events: none;
+      max-width: 90%; white-space: nowrap;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ─── CAT FILTERS ─── */
+    .cat-scroller {
+      display: flex; gap: 8px; overflow-x: auto;
+      margin-bottom: 14px; padding-bottom: 2px;
+      scrollbar-width: none;
+    }
+    .cat-scroller::-webkit-scrollbar { display: none; }
+    .cat-chip {
+      padding: 6px 14px; border-radius: 20px;
+      font-size: 12px; font-weight: 700;
+      white-space: nowrap; cursor: pointer;
+      border: 1px solid var(--glass-border);
+      background: var(--glass); color: var(--text2);
+      transition: all 0.15s; flex-shrink: 0;
+    }
+    .cat-chip.active {
+      background: rgba(255,106,0,0.15);
+      border-color: rgba(255,106,0,0.4);
+      color: var(--orange2);
+    }
+
+    /* ─── CUSTOM CATEGORY ─── */
+    .add-cat-row {
+      display: flex; gap: 8px; margin-top: 8px;
+    }
+    .add-cat-row input {
+      flex: 1;
+    }
+    .add-cat-btn {
+      padding: 13px 16px;
+      background: rgba(255,106,0,0.15);
+      border: 1px solid rgba(255,106,0,0.3);
+      border-radius: var(--radius-md);
+      color: var(--orange2); font-family: 'Sora', sans-serif;
+      font-size: 14px; font-weight: 700;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="orb orb-1"></div>
+<div class="orb orb-2"></div>
+<div class="orb orb-3"></div>
+<div id="toast"></div>
+
+<div id="app">
+
+  <!-- ══════ DASHBOARD ══════ -->
+  <div class="screen active" id="screen-dashboard">
+    <div class="page-title">SubTrack</div>
+    <div class="page-sub" id="date-line"></div>
+
+    <div id="notif-banner" class="notif-banner" style="display:none" onclick="askNotif()">
+      🔔 Activer les notifications pour les rappels d'essais
+    </div>
+
+    <div class="stats-grid">
+      <div class="stat-card main">
+        <div class="stat-label">Total mensuel estimé</div>
+        <div class="stat-value hero" id="st-monthly">0,00 €</div>
+        <div class="stat-sub" id="st-count">0 abonnement actif</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Par jour</div>
+        <div class="stat-value" id="st-daily">0,00 €</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Par semaine</div>
+        <div class="stat-value" id="st-weekly">0,00 €</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Par an</div>
+        <div class="stat-value" id="st-yearly">0,00 €</div>
+      </div>
+    </div>
+
+    <!-- Trials -->
+    <div id="trials-section" style="display:none">
+      <div class="section-header">
+        <span class="section-title">Essais en cours</span>
+        <span class="badge badge-red" id="trials-ct">0</span>
+      </div>
+      <div id="trials-list"></div>
+    </div>
+
+    <!-- Next payments -->
+    <div class="section-header" style="margin-top:6px">
+      <span class="section-title">Prochains paiements</span>
+    </div>
+    <div class="card" id="next-card">
+      <div class="empty-state">
+        <div class="e-emoji">💳</div>
+        <h3>Aucun abonnement</h3>
+        <p>Appuie sur + pour en ajouter un !</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ══════ ABONNEMENTS ══════ -->
+  <div class="screen" id="screen-subs">
+    <div class="page-title">Abonnements</div>
+    <div class="page-sub" id="subs-page-sub">0 actif · 0 essai</div>
+
+    <div class="cat-scroller" id="cat-filters"></div>
+
+    <div id="subs-list"></div>
+  </div>
+
+  <!-- ══════ CALENDRIER ══════ -->
+  <div class="screen" id="screen-cal">
+    <div class="page-title">Calendrier</div>
+
+    <div class="card">
+      <div class="cal-nav-row">
+        <button class="cal-btn" onclick="calMove(-1)">‹</button>
+        <span class="cal-month" id="cal-label"></span>
+        <button class="cal-btn" onclick="calMove(1)">›</button>
+      </div>
+      <div class="cal-grid" id="cal-grid"></div>
+    </div>
+
+    <div class="section-header" style="margin-top:4px">
+      <span class="section-title" id="cal-pay-title">Paiements du mois</span>
+    </div>
+    <div class="card" id="cal-pay-list"></div>
+  </div>
+
+  <!-- ══════ RÉGLAGES ══════ -->
+  <div class="screen" id="screen-settings">
+    <div class="page-title">Réglages</div>
+
+    <div class="card">
+      <div class="settings-row" onclick="doExport()">
+        <span class="sr-icon">📤</span>
+        <span class="sr-text">Exporter (iCloud Drive)</span>
+        <span class="sr-arrow">›</span>
+      </div>
+      <div class="settings-row" onclick="document.getElementById('imp-in').click()">
+        <span class="sr-icon">📥</span>
+        <span class="sr-text">Importer depuis iCloud Drive</span>
+        <span class="sr-arrow">›</span>
+      </div>
+      <div class="settings-row" onclick="askNotif()">
+        <span class="sr-icon">🔔</span>
+        <span class="sr-text">Notifications</span>
+        <span class="sr-arrow" id="notif-st">›</span>
+      </div>
+      <div class="settings-row" onclick="addCustomCat()">
+        <span class="sr-icon">🏷️</span>
+        <span class="sr-text">Gérer les catégories</span>
+        <span class="sr-arrow">›</span>
+      </div>
+      <div class="settings-row" onclick="clearAll()" style="color:var(--red)">
+        <span class="sr-icon">🗑️</span>
+        <span class="sr-text" style="color:var(--red)">Tout supprimer</span>
+        <span class="sr-arrow">›</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div style="font-size:12px; color:var(--text2); line-height:1.6">
+        <strong style="color:var(--text); font-size:14px">SubTrack v1.0</strong><br><br>
+        💡 <strong style="color:var(--text)">Sync iCloud :</strong> Exporte le JSON, puis dépose-le dans iCloud Drive. Sur Mac, ouvre SubTrack dans Safari et importe le même fichier.<br><br>
+        🔔 <strong style="color:var(--text)">Notifications :</strong> Fonctionne après installation comme app (Partager → Sur l'écran d'accueil).
+      </div>
+    </div>
+
+    <input type="file" id="imp-in" accept=".json" style="display:none" onchange="doImport(event)">
+  </div>
+
+</div>
+
+<!-- ══════ BOTTOM NAV ══════ -->
+<nav id="bottom-nav">
+  <div class="nav-item active" data-screen="dashboard" onclick="goTo('dashboard',this)">
+    <span class="nav-icon">⬡</span>
+    <span class="nav-label">Accueil</span>
+  </div>
+  <div class="nav-item" data-screen="subs" onclick="goTo('subs',this)">
+    <span class="nav-icon">▤</span>
+    <span class="nav-label">Listes</span>
+  </div>
+  <div class="nav-add" onclick="openModal()">
+    <div class="nav-add-btn">＋</div>
+    <span class="nav-label">Ajouter</span>
+  </div>
+  <div class="nav-item" data-screen="cal" onclick="goTo('cal',this)">
+    <span class="nav-icon">◫</span>
+    <span class="nav-label">Calendrier</span>
+  </div>
+  <div class="nav-item" data-screen="settings" onclick="goTo('settings',this)">
+    <span class="nav-icon">◎</span>
+    <span class="nav-label">Réglages</span>
+  </div>
+</nav>
+
+<!-- ══════ ADD/EDIT MODAL ══════ -->
+<div class="modal-overlay" id="modal" onclick="handleOverlayClick(event)">
+  <div class="modal-sheet" id="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">
+      <span id="modal-ttl">Nouvel abonnement</span>
+      <span class="modal-close" onclick="closeModal()">✕</span>
+    </div>
+
+    <div class="type-toggle">
+      <button id="tbtn-sub" class="type-btn active" onclick="setType('sub')">💳 Abonnement</button>
+      <button id="tbtn-trial" class="type-btn inactive" onclick="setType('trial')">🆓 Essai gratuit</button>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Service</label>
+      <div class="service-grid" id="svc-grid"></div>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Nom</label>
+      <input class="form-input" id="f-name" type="text" placeholder="Netflix, Salle de sport...">
+    </div>
+
+    <div class="form-group" id="fg-price">
+      <label class="form-label">Prix (€)</label>
+      <input class="form-input" id="f-price" type="number" step="0.01" min="0" placeholder="9.99">
+    </div>
+
+    <div class="form-group" id="fg-freq">
+      <label class="form-label">Fréquence</label>
+      <select class="form-input" id="f-freq" onchange="onFreqChange()">
+        <option value="monthly">Mensuel</option>
+        <option value="4weeks">Toutes les 4 semaines</option>
+        <option value="weekly">Hebdomadaire</option>
+        <option value="yearly">Annuel</option>
+        <option value="quarterly">Trimestriel (3 mois)</option>
+        <option value="custom">Personnalisé</option>
+      </select>
+    </div>
+
+    <div class="form-group" id="fg-custom" style="display:none">
+      <label class="form-label">Intervalle (jours)</label>
+      <input class="form-input" id="f-custom" type="number" min="1" placeholder="ex: 45">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label" id="f-date-lbl">Prochain paiement</label>
+      <input class="form-input" id="f-date" type="date">
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Catégorie</label>
+      <select class="form-input" id="f-cat"></select>
+    </div>
+
+    <div class="form-group">
+      <label class="form-label">Couleur</label>
+      <div class="color-row" id="color-row"></div>
+    </div>
+
+    <div class="form-group" id="fg-reminder" style="display:none">
+      <label class="form-label">Rappel avant la fin (jours)</label>
+      <input class="form-input" id="f-reminder" type="number" min="1" max="30" value="3">
+    </div>
+
+    <div style="height:14px"></div>
+    <button class="btn-primary" onclick="saveSub()">Enregistrer</button>
+  </div>
+</div>
+
+<!-- ══════ DAY MODAL ══════ -->
+<div class="modal-overlay" id="day-modal" onclick="if(event.target===this)closeDayModal()">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">
+      <span id="day-ttl"></span>
+      <span class="modal-close" onclick="closeDayModal()">✕</span>
+    </div>
+    <div id="day-content"></div>
+    <div style="height:10px"></div>
+    <button class="btn-secondary" onclick="closeDayModal()">Fermer</button>
+  </div>
+</div>
+
+<!-- ══════ CAT MODAL ══════ -->
+<div class="modal-overlay" id="cat-modal" onclick="if(event.target===this)closeCatModal()">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title">
+      <span>Catégories</span>
+      <span class="modal-close" onclick="closeCatModal()">✕</span>
+    </div>
+    <div id="cat-list-modal"></div>
+    <div class="add-cat-row" style="margin-top:14px">
+      <input class="form-input" id="new-cat-input" placeholder="Nouvelle catégorie..." onkeydown="if(event.key==='Enter')addCatConfirm()">
+      <button class="add-cat-btn" onclick="addCatConfirm()">Ajouter</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════
+// DATA
+// ═══════════════════════════════════════════════
+let DB = {
+  subs: [],
+  cats: ['Streaming','Musique','Gaming','Stockage','Fitness','Productivité','Actualités','Autre']
+};
+
+function loadDB() {
+  try {
+    const raw = localStorage.getItem('subtrack_v2');
+    if (raw) DB = { ...DB, ...JSON.parse(raw) };
+  } catch(e) {}
+}
+function saveDB() { localStorage.setItem('subtrack_v2', JSON.stringify(DB)); }
+loadDB();
+
+const SERVICES = [
+  { id:'netflix',  emoji:'🎬', label:'Netflix',  color:'#E50914' },
+  { id:'spotify',  emoji:'🎵', label:'Spotify',  color:'#1DB954' },
+  { id:'disney',   emoji:'✨', label:'Disney+',  color:'#113CCF' },
+  { id:'apple-m',  emoji:'🎧', label:'Apple M.',  color:'#FC3C44' },
+  { id:'yt-prem',  emoji:'▶️', label:'YouTube', color:'#FF0000' },
+  { id:'prime',    emoji:'📦', label:'Prime',    color:'#00A8E1' },
+  { id:'apple-tv', emoji:'📺', label:'Apple TV', color:'#3A3A3C' },
+  { id:'canal',    emoji:'📡', label:'Canal+',   color:'#000000' },
+  { id:'deezer',   emoji:'🎶', label:'Deezer',   color:'#A238FF' },
+  { id:'icloud',   emoji:'☁️', label:'iCloud',   color:'#0071E3' },
+  { id:'ps',       emoji:'🎮', label:'PS Plus',  color:'#003791' },
+  { id:'xbox',     emoji:'🟩', label:'Xbox',     color:'#107C10' },
+  { id:'m365',     emoji:'🪟', label:'M365',     color:'#0078D4' },
+  { id:'notion',   emoji:'📝', label:'Notion',   color:'#FFF' },
+  { id:'other',    emoji:'📦', label:'Autre',    color:'#FF6A00' },
+];
+
+const COLORS = ['#FF6A00','#FF3B30','#FF9500','#FFD60A','#30D158','#00C7BE','#0A84FF','#5E5CE6','#BF5AF2','#FF375F','#64D2FF','#8E8E93'];
+
+const FREQ_LBL = { monthly:'Mensuel', '4weeks':'/ 4 sem.', weekly:'Hebdo', yearly:'Annuel', quarterly:'Trimestriel', custom:'Personnalisé' };
+
+const MONTHS = ['Janvier','Février','Mars','Avril','Mai','Juin','Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+const DAYS = ['L','M','M','J','V','S','D'];
+
+// ═══════════════════════════════════════════════
+// UTILS
+// ═══════════════════════════════════════════════
+function fmt(n) { return n.toFixed(2).replace('.', ',') + ' €'; }
+
+function toMonthly(s) {
+  const p = parseFloat(s.price) || 0;
+  switch(s.freq) {
+    case 'monthly':   return p;
+    case '4weeks':    return p * (365.25/28) / 12;
+    case 'weekly':    return p * 52.18 / 12;
+    case 'yearly':    return p / 12;
+    case 'quarterly': return p / 3;
+    case 'custom':    { const d = parseInt(s.customDays)||30; return p * 30.44 / d; }
+    default:          return p;
+  }
+}
+
+function daysUntil(ds) {
+  if (!ds) return null;
+  const t = new Date(); t.setHours(0,0,0,0);
+  const d = new Date(ds); d.setHours(0,0,0,0);
+  return Math.round((d - t) / 86400000);
+}
+
+function fmtDate(ds) {
+  if (!ds) return '';
+  const d = new Date(ds);
+  return d.toLocaleDateString('fr-FR', { day:'numeric', month:'short' });
+}
+
+function getSvc(id) { return SERVICES.find(s=>s.id===id) || SERVICES[SERVICES.length-1]; }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+// ═══════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════
+function goTo(name, el) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('screen-' + name).classList.add('active');
+  if (el) el.classList.add('active');
+  if (name === 'dashboard') renderDash();
+  if (name === 'subs') renderSubs();
+  if (name === 'cal') renderCal();
+}
+
+// ═══════════════════════════════════════════════
+// MODAL FORM
+// ═══════════════════════════════════════════════
+let editId = null, curType = 'sub', selSvc = null, selColor = '#FF6A00';
+
+function openModal(id = null) {
+  editId = id;
+  resetForm();
+  if (id) {
+    const s = DB.subs.find(x => x.id === id);
+    if (s) fillForm(s);
+    document.getElementById('modal-ttl').textContent = 'Modifier';
+  } else {
+    document.getElementById('modal-ttl').textContent = 'Nouvel abonnement';
+    document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+  }
+  document.getElementById('modal').classList.add('show');
+}
+function closeModal() { document.getElementById('modal').classList.remove('show'); editId = null; }
+function handleOverlayClick(e) { if (e.target.id === 'modal') closeModal(); }
+
+function resetForm() {
+  curType = 'sub'; selSvc = null; selColor = '#FF6A00';
+  setType('sub');
+  ['f-name','f-price','f-date','f-custom'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-freq').value = 'monthly';
+  document.getElementById('f-reminder').value = '3';
+  document.getElementById('fg-custom').style.display = 'none';
+  buildSvcGrid(); buildColorRow(); buildCatSelect();
+}
+
+function fillForm(s) {
+  setType(s.type || 'sub');
+  document.getElementById('f-name').value = s.name || '';
+  document.getElementById('f-price').value = s.price || '';
+  document.getElementById('f-freq').value = s.freq || 'monthly';
+  document.getElementById('f-date').value = s.nextDate || '';
+  document.getElementById('f-reminder').value = s.reminderDays || 3;
+  selSvc = s.svcId || null; selColor = s.color || '#FF6A00';
+  if (s.freq === 'custom') {
+    document.getElementById('fg-custom').style.display = 'block';
+    document.getElementById('f-custom').value = s.customDays || '';
+  }
+  buildSvcGrid(); buildColorRow(); buildCatSelect(s.cat);
+}
+
+function setType(t) {
+  curType = t;
+  const isTrial = t === 'trial';
+  document.getElementById('tbtn-sub').className = 'type-btn ' + (isTrial ? 'inactive' : 'active');
+  document.getElementById('tbtn-trial').className = 'type-btn ' + (isTrial ? 'active' : 'inactive');
+  document.getElementById('fg-price').style.display = isTrial ? 'none' : 'block';
+  document.getElementById('fg-freq').style.display = isTrial ? 'none' : 'block';
+  document.getElementById('fg-custom').style.display = 'none';
+  document.getElementById('fg-reminder').style.display = isTrial ? 'block' : 'none';
+  document.getElementById('f-date-lbl').textContent = isTrial ? "Fin de l'essai" : 'Prochain paiement';
+}
+
+function onFreqChange() {
+  document.getElementById('fg-custom').style.display =
+    document.getElementById('f-freq').value === 'custom' ? 'block' : 'none';
+}
+
+function buildSvcGrid() {
+  document.getElementById('svc-grid').innerHTML = SERVICES.map(s => `
+    <div class="service-item ${selSvc===s.id?'selected':''}" onclick="pickSvc('${s.id}')">
+      <span class="s-emoji">${s.emoji}</span>
+      <span class="s-label">${s.label}</span>
+    </div>`).join('');
+}
+
+function pickSvc(id) {
+  selSvc = id;
+  const svc = getSvc(id);
+  if (!document.getElementById('f-name').value && id !== 'other')
+    document.getElementById('f-name').value = svc.label;
+  selColor = svc.color === '#000000' || svc.color === '#FFF' ? '#FF6A00' : svc.color;
+  buildSvcGrid(); buildColorRow();
+}
+
+function buildColorRow() {
+  document.getElementById('color-row').innerHTML = COLORS.map(c => `
+    <div class="color-chip ${selColor===c?'selected':''}"
+         style="background:${c}"
+         onclick="pickColor('${c}')"></div>`).join('');
+}
+function pickColor(c) { selColor = c; buildColorRow(); }
+
+function buildCatSelect(selected = null) {
+  const sel = document.getElementById('f-cat');
+  sel.innerHTML = DB.cats.map(c => `<option value="${c}" ${selected===c?'selected':''}>${c}</option>`).join('');
+}
+
+function saveSub() {
+  const name = document.getElementById('f-name').value.trim();
+  if (!name) { showToast('⚠️ Entre un nom svp'); return; }
+  const sub = {
+    id: editId || Date.now().toString(),
+    type: curType,
+    name,
+    svcId: selSvc || 'other',
+    color: selColor,
+    price: parseFloat(document.getElementById('f-price').value) || 0,
+    freq: document.getElementById('f-freq').value,
+    customDays: document.getElementById('f-custom').value,
+    nextDate: document.getElementById('f-date').value,
+    cat: document.getElementById('f-cat').value,
+    reminderDays: parseInt(document.getElementById('f-reminder').value) || 3,
+    createdAt: editId ? (DB.subs.find(s=>s.id===editId)?.createdAt || Date.now()) : Date.now()
+  };
+  if (editId) DB.subs = DB.subs.map(s => s.id === editId ? sub : s);
+  else DB.subs.push(sub);
+  saveDB(); scheduleNotifs(); closeModal();
+  renderDash(); renderSubs();
+  showToast(editId ? '✅ Modifié !' : '✅ Ajouté !');
+}
+
+function delSub(id, e) {
+  if (e) e.stopPropagation();
+  if (!confirm('Supprimer cet abonnement ?')) return;
+  DB.subs = DB.subs.filter(s => s.id !== id);
+  saveDB(); renderDash(); renderSubs(); renderCal();
+  showToast('🗑️ Supprimé');
+}
+
+// ═══════════════════════════════════════════════
+// DASHBOARD
+// ═══════════════════════════════════════════════
+function renderDash() {
+  const now = new Date();
+  document.getElementById('date-line').textContent =
+    now.toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+  const active = DB.subs.filter(s => s.type !== 'trial');
+  const monthly = active.reduce((a, s) => a + toMonthly(s), 0);
+  document.getElementById('st-monthly').textContent = fmt(monthly);
+  document.getElementById('st-daily').textContent = fmt(monthly / 30.44);
+  document.getElementById('st-weekly').textContent = fmt(monthly * 12 / 52.18);
+  document.getElementById('st-yearly').textContent = fmt(monthly * 12);
+  document.getElementById('st-count').textContent =
+    `${active.length} abonnement${active.length>1?'s':''} actif${active.length>1?'s':''}`;
+
+  // Trials
+  const trials = DB.subs.filter(s => s.type === 'trial');
+  const triSec = document.getElementById('trials-section');
+  if (trials.length) {
+    triSec.style.display = 'block';
+    document.getElementById('trials-ct').textContent = trials.length;
+    document.getElementById('trials-list').innerHTML = trials.sort((a,b) => new Date(a.nextDate)-new Date(b.nextDate)).map(t => {
+      const svc = getSvc(t.svcId);
+      const d = daysUntil(t.nextDate);
+      let pillCls = d <= 2 ? 'days-urgent' : d <= 7 ? 'days-soon' : 'days-ok';
+      let pillTxt = d === 0 ? "Auj." : d < 0 ? 'Expiré' : `${d}j`;
+      return `<div class="trial-card" onclick="openModal('${t.id}')">
+        <div class="sub-icon" style="background:${t.color}22">${svc.emoji}</div>
+        <div class="sub-info">
+          <div class="sub-name">${t.name}</div>
+          <div class="sub-meta">Fin le ${fmtDate(t.nextDate)}</div>
+        </div>
+        <span class="days-pill ${pillCls}">${pillTxt}</span>
+        <button class="btn-icon btn-del" onclick="delSub('${t.id}',event)">✕</button>
+      </div>`;
+    }).join('');
+  } else triSec.style.display = 'none';
+
+  // Next payments
+  const upcoming = DB.subs
+    .filter(s => s.type !== 'trial' && s.nextDate)
+    .sort((a,b) => new Date(a.nextDate)-new Date(b.nextDate))
+    .slice(0, 10);
+
+  const card = document.getElementById('next-card');
+  if (!upcoming.length) {
+    card.innerHTML = `<div class="empty-state"><div class="e-emoji">💳</div><h3>Aucun abonnement</h3><p>Appuie sur + pour en ajouter un !</p></div>`;
+  } else {
+    card.innerHTML = upcoming.map(s => {
+      const svc = getSvc(s.svcId);
+      const d = daysUntil(s.nextDate);
+      const dStr = d === 0 ? "Aujourd'hui 🔥" : d === 1 ? 'Demain' : d < 0 ? 'En retard' : `Dans ${d}j`;
+      const dColor = d <= 0 ? 'var(--red)' : d <= 3 ? 'var(--orange2)' : d <= 7 ? 'var(--orange)' : 'var(--text2)';
+      return `<div class="sub-item" onclick="openModal('${s.id}')">
+        <div class="sub-icon" style="background:${s.color}22">${svc.emoji}</div>
+        <div class="sub-info">
+          <div class="sub-name">${s.name}</div>
+          <div class="sub-meta" style="color:${dColor}">${dStr} · ${fmtDate(s.nextDate)}</div>
+        </div>
+        <div class="sub-right">
+          <div class="sub-amount">${fmt(s.price||0)}</div>
+          <div class="sub-freq">${FREQ_LBL[s.freq]||''}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  // Notif banner
+  if ('Notification' in window && Notification.permission === 'default')
+    document.getElementById('notif-banner').style.display = 'flex';
+  else document.getElementById('notif-banner').style.display = 'none';
+}
+
+// ═══════════════════════════════════════════════
+// SUBS LIST
+// ═══════════════════════════════════════════════
+let activeCat = 'Tous';
+
+function renderSubs() {
+  const nSub = DB.subs.filter(s=>s.type!=='trial').length;
+  const nTri = DB.subs.filter(s=>s.type==='trial').length;
+  document.getElementById('subs-page-sub').textContent =
+    `${nSub} actif${nSub>1?'s':''} · ${nTri} essai${nTri>1?'s':''}`;
+
+  // Category filters
+  const cats = ['Tous', ...new Set(DB.subs.map(s=>s.cat).filter(Boolean))];
+  document.getElementById('cat-filters').innerHTML = cats.map(c =>
+    `<div class="cat-chip ${activeCat===c?'active':''}" onclick="setCat('${c}')">${c}</div>`
+  ).join('');
+
+  const filtered = activeCat === 'Tous' ? DB.subs : DB.subs.filter(s=>s.cat===activeCat);
+  const list = document.getElementById('subs-list');
+
+  if (!filtered.length) {
+    list.innerHTML = `<div class="card"><div class="empty-state"><div class="e-emoji">📋</div><h3>Aucun abonnement</h3><p>Appuie sur + pour en ajouter un</p></div></div>`;
+    return;
+  }
+
+  // Group by category
+  const grouped = {};
+  filtered.forEach(s => { const k = s.cat||'Autre'; (grouped[k]=grouped[k]||[]).push(s); });
+
+  list.innerHTML = Object.entries(grouped).map(([cat, items]) => `
+    <div style="font-size:12px; font-weight:700; color:var(--text2); text-transform:uppercase; letter-spacing:0.7px; margin:14px 0 8px 4px">${cat}</div>
+    <div class="card" style="padding:12px 16px">${items.map(s => {
+      const svc = getSvc(s.svcId);
+      const isTrial = s.type === 'trial';
+      const d = daysUntil(s.nextDate);
+      return `<div class="sub-item">
+        <div class="sub-icon" style="background:${s.color}22">${svc.emoji}</div>
+        <div class="sub-info">
+          <div class="sub-name">${s.name}</div>
+          <div class="sub-meta">${isTrial
+            ? `<span style="color:var(--red)">Essai · ${d!==null?d+'j restants':''}</span>`
+            : `${FREQ_LBL[s.freq]||''} · ${fmtDate(s.nextDate)}`}</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px">
+          ${isTrial
+            ? `<span class="badge badge-green">Gratuit</span>`
+            : `<div class="sub-right"><div class="sub-amount">${fmt(s.price||0)}</div><div class="sub-freq">${FREQ_LBL[s.freq]||''}</div></div>`}
+          <button class="btn-icon btn-edit" onclick="openModal('${s.id}')">✏️</button>
+          <button class="btn-icon btn-del" onclick="delSub('${s.id}',event)">✕</button>
+        </div>
+      </div>`;
+    }).join('')}</div>`
+  ).join('');
+}
+
+function setCat(c) { activeCat = c; renderSubs(); }
+
+// ═══════════════════════════════════════════════
+// CALENDAR
+// ═══════════════════════════════════════════════
+let calY = new Date().getFullYear(), calM = new Date().getMonth();
+
+function calMove(d) {
+  calM += d;
+  if (calM < 0) { calM = 11; calY--; }
+  if (calM > 11) { calM = 0; calY++; }
+  renderCal();
+}
+
+function getPayDaysInMonth(sub, y, m) {
+  if (!sub.nextDate) return [];
+  const start = new Date(sub.nextDate);
+  const mStart = new Date(y, m, 1);
+  const mEnd = new Date(y, m+1, 0);
+  const days = new Set();
+
+  if (sub.type === 'trial') {
+    if (start >= mStart && start <= mEnd) days.add(start.getDate());
+    return [...days];
+  }
+
+  if (sub.freq === 'monthly') {
+    const day = start.getDate();
+    const testDate = new Date(y, m, day);
+    if (testDate.getMonth() === m && testDate >= mStart) days.add(day);
+    if (start >= mStart && start <= mEnd) days.add(start.getDate());
+    return [...days];
+  }
+
+  if (sub.freq === 'yearly') {
+    if (start.getMonth() === m) days.add(start.getDate());
+    return [...days];
+  }
+
+  const intervalMs = {
+    '4weeks': 28 * 86400000,
+    weekly:    7 * 86400000,
+    quarterly: 91 * 86400000,
+    custom:   (parseInt(sub.customDays)||30) * 86400000
+  }[sub.freq] || 30 * 86400000;
+
+  let cur = new Date(start);
+  while (cur > mStart) cur = new Date(cur - intervalMs);
+  while (cur <= mEnd) {
+    if (cur >= mStart) days.add(cur.getDate());
+    cur = new Date(cur.getTime() + intervalMs);
+  }
+  return [...days];
+}
+
+function renderCal() {
+  document.getElementById('cal-label').textContent = `${MONTHS[calM]} ${calY}`;
+  const today = new Date();
+  const firstDay = (new Date(calY, calM, 1).getDay() + 6) % 7;
+  const totalDays = new Date(calY, calM+1, 0).getDate();
+
+  // Build payment map
+  const payMap = {}, trialMap = {};
+  DB.subs.forEach(sub => {
+    const days = getPayDaysInMonth(sub, calY, calM);
+    days.forEach(d => {
+      if (sub.type === 'trial') (trialMap[d] = trialMap[d]||[]).push(sub);
+      else (payMap[d] = payMap[d]||[]).push(sub);
+    });
+  });
+
+  let html = DAYS.map(d => `<div class="cal-day-name">${d}</div>`).join('');
+  for (let i = 0; i < firstDay; i++) html += '<div class="cal-day empty"></div>';
+  for (let d = 1; d <= totalDays; d++) {
+    const isToday = today.getDate()===d && today.getMonth()===calM && today.getFullYear()===calY;
+    const isPast  = new Date(calY,calM,d) < today && !isToday;
+    const hasPay  = !!payMap[d];
+    const hasTrial = !!trialMap[d];
+    let cls = 'cal-day';
+    if (isToday) cls += ' today';
+    else if (isPast) cls += ' past';
+    if (hasPay) cls += ' has-pay';
+    else if (hasTrial) cls += ' has-trial';
+    html += `<div class="${cls}" onclick="showDayDetail(${d})">${d}</div>`;
+  }
+  document.getElementById('cal-grid').innerHTML = html;
+
+  // Monthly list
+  const allPay = [];
+  Object.entries(payMap).forEach(([day, arr]) => arr.forEach(s => allPay.push({day:+day,s,isTrial:false})));
+  Object.entries(trialMap).forEach(([day, arr]) => arr.forEach(s => allPay.push({day:+day,s,isTrial:true})));
+  allPay.sort((a,b) => a.day - b.day);
+
+  const payList = document.getElementById('cal-pay-list');
+  if (!allPay.length) {
+    payList.innerHTML = `<div class="empty-state"><div class="e-emoji">🗓️</div><h3>Aucun paiement</h3><p>Ce mois-ci, rien de prévu !</p></div>`;
+  } else {
+    payList.innerHTML = allPay.map(({day, s, isTrial}) => {
+      const svc = getSvc(s.svcId);
+      return `<div class="sub-item">
+        <div class="sub-icon" style="background:${s.color}22">${svc.emoji}</div>
+        <div class="sub-info">
+          <div class="sub-name">${s.name}</div>
+          <div class="sub-meta">${day} ${MONTHS[calM]}</div>
+        </div>
+        <div class="sub-right">
+          ${isTrial ? `<span class="badge badge-red">Fin essai</span>` : `<div class="sub-amount">${fmt(s.price||0)}</div>`}
+        </div>
+      </div>`;
+    }).join('');
+  }
+}
+
+function showDayDetail(day) {
+  const payMap = {}, trialMap = {};
+  DB.subs.forEach(sub => {
+    getPayDaysInMonth(sub, calY, calM).forEach(d => {
+      if (sub.type==='trial') (trialMap[d]=trialMap[d]||[]).push(sub);
+      else (payMap[d]=payMap[d]||[]).push(sub);
+    });
+  });
+  const all = [...(payMap[day]||[]).map(s=>({s,t:false})), ...(trialMap[day]||[]).map(s=>({s,t:true}))];
+  if (!all.length) return;
+  document.getElementById('day-ttl').textContent = `${day} ${MONTHS[calM]}`;
+  document.getElementById('day-content').innerHTML = all.map(({s,t}) => {
+    const svc = getSvc(s.svcId);
+    return `<div class="sub-item">
+      <div class="sub-icon" style="background:${s.color}22">${svc.emoji}</div>
+      <div class="sub-info"><div class="sub-name">${s.name}</div><div class="sub-meta">${s.cat||''}</div></div>
+      <div class="sub-right">${t ? `<span class="badge badge-red">Fin essai</span>` : `<div class="sub-amount">${fmt(s.price||0)}</div>`}</div>
+    </div>`;
+  }).join('');
+  document.getElementById('day-modal').classList.add('show');
+}
+function closeDayModal() { document.getElementById('day-modal').classList.remove('show'); }
+
+// ═══════════════════════════════════════════════
+// CATEGORIES
+// ═══════════════════════════════════════════════
+function addCustomCat() {
+  document.getElementById('new-cat-input').value = '';
+  buildCatListModal();
+  document.getElementById('cat-modal').classList.add('show');
+}
+function closeCatModal() { document.getElementById('cat-modal').classList.remove('show'); }
+function buildCatListModal() {
+  document.getElementById('cat-list-modal').innerHTML = DB.cats.map(c => `
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+      <span style="font-size:15px;font-weight:500">${c}</span>
+      ${!['Streaming','Musique','Gaming','Stockage','Fitness','Productivité','Actualités','Autre'].includes(c)
+        ? `<button class="btn-icon btn-del" onclick="removeCat('${c}')">✕</button>` : ''}
+    </div>`).join('');
+}
+function addCatConfirm() {
+  const v = document.getElementById('new-cat-input').value.trim();
+  if (!v) return;
+  if (!DB.cats.includes(v)) { DB.cats.push(v); saveDB(); buildCatListModal(); showToast('✅ Catégorie ajoutée'); }
+}
+function removeCat(c) {
+  DB.cats = DB.cats.filter(x => x !== c);
+  saveDB(); buildCatListModal();
+}
+
+// ═══════════════════════════════════════════════
+// NOTIFICATIONS
+// ═══════════════════════════════════════════════
+async function askNotif() {
+  if (!('Notification' in window)) { showToast('⚠️ Non supporté'); return; }
+  const p = await Notification.requestPermission();
+  if (p === 'granted') {
+    document.getElementById('notif-st').textContent = '✅';
+    document.getElementById('notif-banner').style.display = 'none';
+    showToast('✅ Notifications activées');
+    scheduleNotifs();
+  }
+}
+
+function scheduleNotifs() {
+  if (!('Notification' in window) || Notification.permission !== 'granted') return;
+  DB.subs.filter(s => s.type==='trial' && s.nextDate).forEach(t => {
+    const end = new Date(t.nextDate);
+    const remind = new Date(end);
+    remind.setDate(remind.getDate() - (t.reminderDays||3));
+    const ms = remind - new Date();
+    if (ms > 0 && ms < 8*86400000) {
+      setTimeout(() => new Notification(`⚠️ ${t.name} – Essai bientôt terminé`, {
+        body: `Il reste ${t.reminderDays||3} jour(s) sur ton essai. Pense à annuler si besoin !`
+      }), ms);
+    }
+    // immediate if within reminder window
+    const d = daysUntil(t.nextDate);
+    if (d !== null && d <= (t.reminderDays||3) && d >= 0) {
+      setTimeout(() => new Notification(`⚠️ ${t.name} – Essai se termine dans ${d}j`, {
+        body: `Pense à annuler si tu ne veux pas être débité !`
+      }), 1500);
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════
+// IMPORT / EXPORT
+// ═══════════════════════════════════════════════
+function doExport() {
+  const blob = new Blob([JSON.stringify({version:2, ...DB, exportedAt: new Date().toISOString()}, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = `subtrack-${new Date().toISOString().slice(0,10)}.json`;
+  a.click(); URL.revokeObjectURL(url);
+  showToast('📤 Export lancé');
+}
+
+function doImport(e) {
+  const file = e.target.files[0]; if (!file) return;
+  const r = new FileReader();
+  r.onload = ev => {
+    try {
+      const data = JSON.parse(ev.target.result);
+      if (!data.subs) { showToast('❌ Fichier invalide'); return; }
+      if (confirm(`Importer ${data.subs.length} abonnement(s) ? Les données actuelles seront remplacées.`)) {
+        if (data.cats) DB.cats = data.cats;
+        DB.subs = data.subs;
+        saveDB(); renderDash(); renderSubs();
+        showToast('✅ Import réussi !');
+      }
+    } catch { showToast('❌ Erreur d\'import'); }
+  };
+  r.readAsText(file);
+  e.target.value = '';
+}
+
+function clearAll() {
+  if (confirm('Supprimer TOUS les abonnements ? Irréversible.')) {
+    DB.subs = []; saveDB();
+    renderDash(); renderSubs(); renderCal();
+    showToast('🗑️ Données effacées');
+  }
+}
+
+// ═══════════════════════════════════════════════
+// PWA MANIFEST
+// ═══════════════════════════════════════════════
+const mf = { name:'SubTrack', short_name:'SubTrack', start_url:'.', display:'standalone',
+  background_color:'#080810', theme_color:'#080810',
+  icons:[{ src:`data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='42' fill='%23080810'/><text y='132' font-size='108' text-anchor='middle' x='96'>💳</text></svg>`, sizes:'192x192', type:'image/svg+xml' }]};
+const mBlob = new Blob([JSON.stringify(mf)], {type:'application/json'});
+const mLink = Object.assign(document.createElement('link'), {rel:'manifest', href:URL.createObjectURL(mBlob)});
+document.head.appendChild(mLink);
+
+// ═══════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════
+buildSvcGrid(); buildColorRow(); buildCatSelect();
+document.getElementById('f-date').value = new Date().toISOString().split('T')[0];
+if ('Notification' in window && Notification.permission === 'granted') {
+  document.getElementById('notif-st').textContent = '✅';
+}
+renderDash();
+</script>
+</body>
+</html>
